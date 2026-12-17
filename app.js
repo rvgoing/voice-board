@@ -175,6 +175,35 @@ function reportError(error, detail = '語音辨識未完成，請再試一次，
   setSpeech('idle', detail);
 }
 
+function ensureSpeechWorker() {
+  if (worker) return;
+  worker = new Worker('./speech-worker.js', { type: 'module' });
+  function workerFailed(error) {
+    console.warn('Speech recognition failed', error?.message);
+    worker.terminate();
+    worker = undefined;
+    if (workerTimeout === undefined) return;
+    clearTimeout(workerTimeout);
+    workerTimeout = undefined;
+    const detail = error.phase === 'transcribing'
+      ? '無法完成辨識。請重新錄一段短句，或直接編輯文字。'
+      : '語音模型未能載入。請確認網路連線後重試。';
+    reportError(undefined, detail);
+  }
+  worker.onerror = workerFailed;
+  worker.onmessage = ({ data }) => {
+    if (data.state === 'transcribing') {
+      setSpeechStatus(data.language ? '正在轉成文字…' : '正在偵測語言並轉成文字…');
+    }
+    if (data.state === 'error') workerFailed(data);
+    if (data.state === 'complete') {
+      clearTimeout(workerTimeout);
+      workerTimeout = undefined;
+      reportResult(data.text, data.language);
+    }
+  };
+}
+
 async function transcribe(blob, selectedLanguage) {
   setSpeech('waiting', '正在準備多語辨識。首次使用需下載模型，可能要等一會。');
   const audio = new AudioContext();
@@ -190,31 +219,11 @@ async function transcribe(blob, selectedLanguage) {
   } finally {
     await audio.close();
   }
-  if (!worker) {
-    worker = new Worker('./speech-worker.js', { type: 'module' });
-    const workerFailed = error => {
-      console.warn("Multilingual speech recognition failed", error?.message);
-      clearTimeout(workerTimeout);
-      worker.terminate();
-      worker = undefined;
-      const detail = error.phase === 'transcribing'
-        ? '無法完成辨識。請重新錄一段短句，或直接編輯文字。'
-        : '語音模型未能載入。請確認網路連線後重試。';
-      reportError(undefined, detail);
-    };
-    worker.onerror = workerFailed;
-    worker.onmessage = ({ data }) => {
-      if (data.state === 'transcribing') setSpeechStatus(data.language ? '正在轉成文字…' : '正在偵測語言並轉成文字…');
-      if (data.state === 'error') workerFailed(data);
-      if (data.state === 'complete') {
-        clearTimeout(workerTimeout);
-        reportResult(data.text, data.language);
-      }
-    };
-  }
+  ensureSpeechWorker();
   workerTimeout = setTimeout(() => {
     worker.terminate();
     worker = undefined;
+    workerTimeout = undefined;
     reportError(undefined, '語音辨識逾時。請確認連線後重試，或直接編輯文字。');
   }, 180000);
   worker.postMessage({ samples, language: selectedLanguage }, [samples.buffer]);
@@ -334,13 +343,58 @@ stageMic.onclick = mic.onclick = () => {
     return;
   }
   if (speechState !== 'idle') return;
-  if (!['auto', 'zh-TW', 'en-US'].includes(language.value)) {
+  if (!usesBuiltInModel()) {
     try { recordSelected(); } catch (error) { reportError(error.name); }
   } else {
     const selectedLanguage = language.value === 'auto' ? undefined : language.value.split('-')[0];
     recordWithModel(selectedLanguage).catch(error => reportError(error.name));
   }
 };
+
+const languagePreference = 'voice-board.language';
+
+function usesBuiltInModel() {
+  return ['auto', 'zh-TW', 'en-US'].includes(language.value);
+}
+
+function readPreference(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+
+function savePreference(key, value) {
+  try { localStorage.setItem(key, value); } catch { /* Storage can be blocked. */ }
+}
+
+function prepareLanguage() {
+  if (usesBuiltInModel()) {
+    if (!worker && typeof Worker === 'function') {
+      try {
+        ensureSpeechWorker();
+        worker.postMessage({ preload: true });
+      } catch (error) {
+        console.warn('Could not preload speech model', error.message);
+      }
+    }
+    return;
+  }
+
+  const noticeKey = 'voice-board.language-notice.' + language.value;
+  if (readPreference(noticeKey)) return;
+  const name = language.selectedOptions[0].textContent;
+  setSpeechStatus(name + '會在開始說話時使用瀏覽器的語音辨識。首次使用可能需要連線或等候，支援情況依裝置而定。');
+  savePreference(noticeKey, 'shown');
+}
+
+const savedLanguage = readPreference(languagePreference);
+if (Array.from(language.options).some(option => option.value === savedLanguage)) {
+  language.value = savedLanguage;
+}
+language.addEventListener('change', () => {
+  savePreference(languagePreference, language.value);
+  setSpeechStatus('也可以直接編輯文字');
+  prepareLanguage();
+});
+prepareLanguage();
 
 get('info-button').onclick = () => get('info-dialog').showModal();
 

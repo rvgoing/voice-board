@@ -23,7 +23,7 @@ self.fetch = async (input, options) => {
 
 const toTaiwanChinese = Converter({ from: 'cn', to: 'twp' });
 let pipelinePromise;
-self.onmessage = async ({ data: { samples, language } }) => {
+self.onmessage = async ({ data: { samples, language, preload } }) => {
   let phase = 'model';
   try {
     if (!pipelinePromise) {
@@ -32,9 +32,9 @@ self.onmessage = async ({ data: { samples, language } }) => {
         dtype: 'q8',
       });
       pipelinePromise.catch(() => { pipelinePromise = undefined; });
-      await pipelinePromise;
     }
     const recognize = await pipelinePromise;
+    if (preload) return;
     phase = 'transcribing';
     self.postMessage({ state: phase, language });
     const { processor, model, tokenizer } = recognize;
@@ -59,6 +59,6 @@ self.onmessage = async ({ data: { samples, language } }) => {
     const text = detected === 'zh' ? toTaiwanChinese(transcript) : transcript;
     self.postMessage({ state: 'complete', text, language: detected });
   } catch (error) {
-    self.postMessage({ state: 'error', phase, message: error.message });
+    if (!preload) self.postMessage({ state: 'error', phase, message: error.message });
   }
 };
