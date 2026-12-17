@@ -170,6 +170,7 @@ function reportError(error, detail = '語音辨識未完成，請再試一次，
   const denied = ['NotAllowedError', 'SecurityError', 'not-allowed', 'service-not-allowed'].includes(error);
   if (denied) detail = '麥克風權限未開啟。請在瀏覽器允許麥克風，或直接編輯文字。';
   if (['NotFoundError', 'audio-capture'].includes(error)) detail = '找不到麥克風，請確認裝置已連接。';
+  if (error === 'language-not-supported') detail = '此瀏覽器不支援所選語言的語音辨識，可以直接編輯文字。';
   if (error === 'NotReadableError') detail = '無法讀取麥克風，請關閉其他錄音程式後重試。';
   setSpeech('idle', detail);
 }

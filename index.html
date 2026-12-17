@@ -17,7 +17,7 @@
 <header class="top">
   <div class="brand"><span class="brand-icon" aria-hidden="true">▰<i></i></span>大聲字報</div>
   <div class="top-actions">
-  <label class="language"><span aria-hidden="true">◎</span><select id="language" aria-label="辨識語言"><option value="auto">自動偵測</option><option value="zh-TW">台灣繁體中文</option><option value="en-US">English</option><option value="ja-JP">日本語</option><option value="ko-KR">한국어</option><option value="yue-HK">廣東話</option></select><span aria-hidden="true">⌄</span></label>
+  <label class="language"><span aria-hidden="true">◎</span><select id="language" aria-label="辨識語言"><option value="auto">自動偵測</option><option value="zh-TW">台灣繁體中文</option><option value="en-US">English</option><option value="ja-JP">日本語</option><option value="ko-KR">한국어</option><option value="de-DE">德文</option><option value="fr-FR">法文</option><option value="es-ES">西班牙文</option><option value="la">拉丁文</option><option value="ru-RU">俄文</option></select><span aria-hidden="true">⌄</span></label>
     <button id="info-button" class="info-button" type="button" aria-label="Info · 關於大聲字報" aria-haspopup="dialog" title="Info">i</button>
   </div>
 </header>
@@ -59,12 +59,13 @@
 <dialog id="info-dialog" aria-labelledby="info-title">
   <header class="info-heading">
     <img src="./icon.png" width="48" height="48" alt="">
-    <div><h2 id="info-title">大聲字報</h2><p>版本 1.1.0</p></div>
+    <div><h2 id="info-title">大聲字報</h2><p>版本 1.1.1</p></div>
   </header>
   <h3>語音模型支援</h3>
   <ul>
     <li><strong>內建模型</strong>支援台灣繁體中文與英文。自動偵測會在這兩種語言之間判斷，首次使用需下載模型。</li>
-    <li><strong>日文、韓文與廣東話</strong>由瀏覽器提供辨識，依裝置和瀏覽器而定。</li>
+    <li><strong>日文、韓文、德文、法文、西班牙文、俄文</strong>由瀏覽器提供辨識，依裝置和瀏覽器而定。</li>
+    <li><strong>拉丁文</strong>可選用瀏覽器辨識。若瀏覽器不支援，可以直接編輯文字。</li>
   </ul>
   <p class="info-credits">技術致謝：Whisper、Transformers.js、OpenCC</p>
   <form method="dialog" class="dialog-actions"><button type="submit">關閉</button></form>
