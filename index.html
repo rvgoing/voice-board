@@ -11,29 +11,30 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <title>大聲字報</title>
 <link rel="stylesheet" href="./style.css">
+<script src="./translations.js" defer></script>
 <script src="./app.js" defer></script>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="brand-icon" aria-hidden="true">▰<i></i></span>大聲字報</div>
+  <div class="brand"><span class="brand-icon" aria-hidden="true">▰<i></i></span><span data-i18n="brand">大聲字報</span></div>
   <div class="top-actions">
-  <label class="language"><span aria-hidden="true">◎</span><select id="language" aria-label="辨識語言"><option value="auto">自動偵測</option><option value="zh-TW" lang="zh-TW" selected>台灣繁體中文</option><option value="en-US" lang="en-US">English</option><option value="ja-JP" lang="ja-JP">日本語</option><option value="ko-KR" lang="ko-KR">한국어</option><option value="de-DE" lang="de-DE">Deutsch</option><option value="fr-FR" lang="fr-FR">Français</option><option value="es-ES" lang="es-ES">Español</option><option value="la" lang="la">Latina</option><option value="ru-RU" lang="ru-RU">Русский</option></select><span aria-hidden="true">⌄</span></label>
-    <button id="info-button" class="info-button" type="button" aria-label="Info · 關於大聲字報" aria-haspopup="dialog" title="Info">i</button>
+  <label class="language"><span aria-hidden="true">◎</span><select id="language" aria-label="辨識語言" data-i18n-label="language"><option value="auto" data-i18n="auto">自動偵測</option><option value="zh-TW" lang="zh-TW" selected>台灣繁體中文</option><option value="en-US" lang="en-US">English</option><option value="ja-JP" lang="ja-JP">日本語</option><option value="ko-KR" lang="ko-KR">한국어</option><option value="de-DE" lang="de-DE">Deutsch</option><option value="fr-FR" lang="fr-FR">Français</option><option value="es-ES" lang="es-ES">Español</option><option value="la" lang="la">Latina</option><option value="ru-RU" lang="ru-RU">Русский</option></select><span aria-hidden="true">⌄</span></label>
+    <button id="info-button" class="info-button" type="button" aria-label="Info · 關於大聲字報" data-i18n-label="info" data-i18n-title="info" aria-haspopup="dialog" title="Info">i</button>
   </div>
 </header>
 <main>
-  <div class="intro"><h1>把話說成<span>大字。</span></h1><p>說一句話，就能讓對方一眼看見。</p></div>
-  <section id="board" class="board" aria-label="字報">
-    <div class="paper-label"><span></span> 字報預覽</div>
+  <div class="intro"><h1><span class="intro-lead" data-i18n="hero">把話說成</span><span data-i18n="heroBig">大字。</span></h1><p data-i18n="intro">說一句話，就能讓對方一眼看見。</p></div>
+  <section id="board" class="board" aria-label="字報" data-i18n-label="board">
+    <div class="paper-label"><span></span> <span class="paper-caption" data-i18n="preview">字報預覽</span></div>
     <div class="text-space"><div id="board-text" dir="auto">請靠右邊走</div></div>
-    <div class="paper-footer"><button id="edit" type="button"><span aria-hidden="true">✎</span> 編輯文字</button><button id="present" type="button"><span aria-hidden="true">⛶</span> 全螢幕</button></div>
+    <div class="paper-footer"><button id="edit" type="button"><span aria-hidden="true">✎</span> <span data-i18n="edit">編輯文字</span></button><button id="present" type="button"><span aria-hidden="true">⛶</span> <span data-i18n="fullscreen">全螢幕</span></button></div>
   </section>
   <div class="controls">
     <button id="mic" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1m-7 8v3m-3 0h6"/></svg><span>點一下開始說話</span></button>
     <p id="status" role="status">也可以直接編輯文字</p>
   </div>
 </main>
-<section id="stage" class="stage" hidden aria-label="全螢幕字報">
+<section id="stage" class="stage" hidden aria-label="全螢幕字報" data-i18n-label="fullscreen">
   <div class="stage-content"><div id="stage-text" dir="auto"></div></div>
   <div class="stage-controls">
     <p id="stage-status" role="status"></p>
@@ -42,32 +43,32 @@
         <svg class="mic-start" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1m-7 8v3m-3 0h6"/></svg>
         <svg class="mic-stop" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
       </button>
-      <button id="orient" type="button" aria-label="自動翻轉" title="開啟自動翻轉">
+      <button id="orient" type="button" aria-label="自動翻轉" data-i18n-label="flipAuto" title="開啟自動翻轉">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="6" width="6" height="12" rx="1.4" transform="rotate(-28 12 12)"/><path d="M3 12a9 9 0 0 1 9-9h2m-3-2 3 2-2 3m9 6a9 9 0 0 1-9 9h-2m3 2-3-2 2-3"/></svg>
       </button>
-      <button id="flip" type="button" aria-label="旋轉 180°" title="旋轉 180°">
+      <button id="flip" type="button" aria-label="旋轉 180°" title="旋轉 180°" data-i18n-label="flip" data-i18n-title="flip">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10a8 8 0 0 0-14-4L3 9m0-5v5h5m-4 5a8 8 0 0 0 14 4l3-3m0 5v-5h-5"/><path d="M10 12h4"/></svg>
       </button>
-      <button id="close" type="button" aria-label="退出全螢幕" title="退出全螢幕">×</button>
+      <button id="close" type="button" aria-label="退出全螢幕" title="退出全螢幕" data-i18n-label="exit" data-i18n-title="exit">×</button>
     </div>
   </div>
 </section>
 <dialog id="editor"><form method="dialog">
-  <label for="message">編輯文字</label><textarea id="message" rows="4" maxlength="300" required></textarea>
-  <div class="dialog-actions"><button value="cancel" formnovalidate>取消</button><button value="save">套用</button></div>
+  <label for="message" data-i18n="edit">編輯文字</label><textarea id="message" rows="4" maxlength="300" required></textarea>
+  <div class="dialog-actions"><button value="cancel" formnovalidate data-i18n="cancel">取消</button><button value="save" data-i18n="apply">套用</button></div>
 </form></dialog>
 <dialog id="info-dialog" aria-labelledby="info-title">
   <header class="info-heading">
     <img src="./icon.png" width="48" height="48" alt="">
-    <div><h2 id="info-title">大聲字報</h2><p>版本 1.1.3</p></div>
+    <div><h2 id="info-title" data-i18n="brand">大聲字報</h2><p><span data-i18n="version">版本</span> 1.2.0</p></div>
   </header>
-  <h3>語音模型支援</h3>
+  <h3 data-i18n="support">語音模型支援</h3>
   <ul>
-    <li><strong>內建模型</strong>支援台灣繁體中文與英文。自動偵測會在這兩種語言之間判斷，選到這兩種語言或自動偵測時，網頁會預先載入模型。</li>
-    <li><strong>日文、韓文、德文、法文、西班牙文、俄文</strong>在開始錄音時啟用瀏覽器辨識，首次選用會顯示提醒。支援情況依裝置而定。</li>
-    <li><strong>拉丁文</strong>可選用瀏覽器辨識。若瀏覽器不支援，可以直接編輯文字。</li>
+    <li data-i18n="builtIn"><strong>內建模型</strong>支援台灣繁體中文與英文。自動偵測會在這兩種語言之間判斷，選到這兩種語言或自動偵測時，網頁會預先載入模型。</li>
+    <li data-i18n="browserSupport"><strong>日文、韓文、德文、法文、西班牙文、俄文</strong>在開始錄音時啟用瀏覽器辨識，首次選用會顯示提醒。支援情況依裝置而定。</li>
+    <li data-i18n="latinSupport"><strong>拉丁文</strong>可選用瀏覽器辨識。若瀏覽器不支援，可以直接編輯文字。</li>
   </ul>
-  <p class="info-credits">技術致謝：Whisper、Transformers.js、OpenCC</p>
-  <form method="dialog" class="dialog-actions"><button type="submit">關閉</button></form>
+  <p class="info-credits" data-i18n="credits">技術致謝：Whisper、Transformers.js、OpenCC</p>
+  <form method="dialog" class="dialog-actions"><button type="submit" data-i18n="close">關閉</button></form>
 </dialog>
 </body></html>

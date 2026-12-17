@@ -10,6 +10,8 @@ const stageMic = get('stage-mic');
 const stageStatus = get('stage-status');
 const status = get('status');
 const orient = get('orient');
+let uiLocale = 'zh-TW';
+let hasBoardContent = false;
 let speechState = 'idle';
 let stopSpeech;
 let worker;
@@ -35,6 +37,11 @@ function fit(text) {
 }
 
 function updateText(text) {
+  hasBoardContent = true;
+  showText(text);
+}
+
+function showText(text) {
   boardText.textContent = text;
   stageText.textContent = text;
   fit(boardText);
@@ -47,7 +54,7 @@ const observer = new ResizeObserver(() => {
 });
 observer.observe(boardText.parentElement);
 observer.observe(stageText.parentElement);
-document.fonts.ready.then(() => updateText(boardText.textContent));
+document.fonts.ready.then(() => showText(boardText.textContent));
 
 get('edit').onclick = () => {
   message.value = boardText.textContent;
@@ -76,7 +83,7 @@ window.addEventListener('devicemotion', event => {
 function enableFlip() {
   autoFlip = true;
   gravityFlip = false;
-  orient.title = '關閉自動翻轉';
+  orient.title = t('flipOff');
   orient.setAttribute('aria-pressed', 'true');
   updateFlip();
 }
@@ -97,7 +104,7 @@ get('present').onclick = async () => {
 orient.onclick = async () => {
   if (autoFlip) {
     autoFlip = false;
-    orient.title = '開啟自動翻轉';
+    orient.title = t('flipOn');
     orient.setAttribute('aria-pressed', 'false');
     updateFlip();
     return;
@@ -105,13 +112,13 @@ orient.onclick = async () => {
   try {
     const request = window.DeviceMotionEvent?.requestPermission;
     if (!window.DeviceMotionEvent || (request && await window.DeviceMotionEvent.requestPermission() !== 'granted')) {
-      orient.title = '感測器不可用';
+      orient.title = t('sensor');
       stageStatus.textContent = orient.title;
       return;
     }
     enableFlip();
   } catch {
-    orient.title = '感測器不可用';
+    orient.title = t('sensor');
     stageStatus.textContent = orient.title;
   }
 };
@@ -140,7 +147,7 @@ function setSpeechStatus(detail) {
 function setSpeech(next, detail) {
   speechState = next;
   const label = {
-    idle: '點一下開始說話', recording: '點一下停止', waiting: '處理中…',
+    idle: t('start'), recording: t('stop'), waiting: t('busy'),
   }[next];
   for (const button of [mic, stageMic]) {
     button.disabled = next === 'waiting';
@@ -156,22 +163,21 @@ function setSpeech(next, detail) {
 
 function reportResult(text, detected) {
   if (!text.trim()) {
-    setSpeech('idle', '沒有辨識到文字，請再試一次。');
+    setSpeech('idle', t('empty'));
     return;
   }
   updateText(text.trim());
-  const name = detected === 'zh'
-    ? '台灣繁體中文'
-    : detected && new Intl.DisplayNames(['zh-Hant-TW'], { type: 'language' }).of(detected);
-  setSpeech('idle', name ? '已更新字報 · ' + name : '已更新字報');
+  const locale = { zh: 'zh-TW', en: 'en-US' }[detected];
+  const name = Array.from(language.options).find(option => option.value === locale)?.textContent;
+  setSpeech('idle', name ? t('updated') + ' · ' + name : t('updated'));
 }
 
-function reportError(error, detail = '語音辨識未完成，請再試一次，或直接編輯文字。') {
+function reportError(error, detail = t('failed')) {
   const denied = ['NotAllowedError', 'SecurityError', 'not-allowed', 'service-not-allowed'].includes(error);
-  if (denied) detail = '麥克風權限未開啟。請在瀏覽器允許麥克風，或直接編輯文字。';
-  if (['NotFoundError', 'audio-capture'].includes(error)) detail = '找不到麥克風，請確認裝置已連接。';
-  if (error === 'language-not-supported') detail = '此瀏覽器不支援所選語言的語音辨識，可以直接編輯文字。';
-  if (error === 'NotReadableError') detail = '無法讀取麥克風，請關閉其他錄音程式後重試。';
+  if (denied) detail = t('denied');
+  if (['NotFoundError', 'audio-capture'].includes(error)) detail = t('noMic');
+  if (error === 'language-not-supported') detail = t('unsupported');
+  if (error === 'NotReadableError') detail = t('unreadable');
   setSpeech('idle', detail);
 }
 
@@ -186,14 +192,14 @@ function ensureSpeechWorker() {
     clearTimeout(workerTimeout);
     workerTimeout = undefined;
     const detail = error.phase === 'transcribing'
-      ? '無法完成辨識。請重新錄一段短句，或直接編輯文字。'
-      : '語音模型未能載入。請確認網路連線後重試。';
+      ? t('failed')
+      : t('modelError');
     reportError(undefined, detail);
   }
   worker.onerror = workerFailed;
   worker.onmessage = ({ data }) => {
     if (data.state === 'transcribing') {
-      setSpeechStatus(data.language ? '正在轉成文字…' : '正在偵測語言並轉成文字…');
+      setSpeechStatus(data.language ? t('transcribing') : t('detecting'));
     }
     if (data.state === 'error') workerFailed(data);
     if (data.state === 'complete') {
@@ -205,7 +211,7 @@ function ensureSpeechWorker() {
 }
 
 async function transcribe(blob, selectedLanguage) {
-  setSpeech('waiting', '正在準備多語辨識。首次使用需下載模型，可能要等一會。');
+  setSpeech('waiting', t('loading'));
   const audio = new AudioContext();
   let samples;
   try {
@@ -224,17 +230,17 @@ async function transcribe(blob, selectedLanguage) {
     worker.terminate();
     worker = undefined;
     workerTimeout = undefined;
-    reportError(undefined, '語音辨識逾時。請確認連線後重試，或直接編輯文字。');
+    reportError(undefined, t('timeout'));
   }, 180000);
   worker.postMessage({ samples, language: selectedLanguage }, [samples.buffer]);
 }
 
 async function recordWithModel(selectedLanguage) {
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder || !window.AudioContext) {
-    reportError(undefined, '這個瀏覽器無法錄音。請用 Safari 或 Chrome 開啟預覽，或直接編輯文字。');
+    reportError(undefined, t('noRecording'));
     return;
   }
-  setSpeech('waiting', '等待麥克風權限…');
+  setSpeech('waiting', t('permission'));
   const meter = new AudioContext();
   meter.resume().catch(() => {});
   let stream;
@@ -271,12 +277,12 @@ async function recordWithModel(selectedLanguage) {
       }
       transcribe(new Blob(chunks, { type: recorder.mimeType }), selectedLanguage).catch(error => {
         console.warn('Could not decode recording', error.message);
-        reportError(undefined, '無法讀取這段錄音。請重新錄製，或直接編輯文字。');
+        reportError(undefined, t('badAudio'));
       });
     };
     stopSpeech = () => {
       if (recorder.state === 'recording') {
-        setSpeech('waiting', '正在處理錄音…');
+        setSpeech('waiting', t('processing'));
         recorder.stop();
       }
     };
@@ -285,7 +291,7 @@ async function recordWithModel(selectedLanguage) {
     const started = performance.now();
     let lastSound;
     let audibleFrames = 0;
-    setSpeech('recording', '正在聆聽，說完停一下就會自動辨識');
+    setSpeech('recording', t('listeningAuto'));
     meterTimer = setInterval(() => {
       if (recorder.state !== 'recording' || meter.state !== 'running') return;
       analyser.getFloatTimeDomainData(levels);
@@ -311,7 +317,7 @@ async function recordWithModel(selectedLanguage) {
 function recordSelected() {
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!Recognition) {
-    reportError(undefined, '此瀏覽器未提供所選語言的語音辨識，可以直接編輯文字。');
+    reportError(undefined, t('unsupported'));
     return;
   }
   const recognition = new Recognition();
@@ -330,11 +336,11 @@ function recordSelected() {
     if (!completed && speechState === 'recording') stopSpeech();
   };
   stopSpeech = () => {
-    setSpeech('waiting', '正在轉成文字…');
+    setSpeech('waiting', t('transcribing'));
     recognition.stop();
   };
   recognition.start();
-  setSpeech('recording', '正在聆聽…');
+  setSpeech('recording', t('listening'));
 }
 
 stageMic.onclick = mic.onclick = () => {
@@ -380,9 +386,31 @@ function prepareLanguage() {
 
   const noticeKey = 'voice-board.language-notice.' + language.value;
   if (readPreference(noticeKey)) return;
-  const name = language.selectedOptions[0].textContent;
-  setSpeechStatus(name + '會在開始說話時使用瀏覽器的語音辨識。首次使用可能需要連線或等候，支援情況依裝置而定。');
+  setSpeechStatus(t('notice'));
   savePreference(noticeKey, 'shown');
+}
+
+function t(key) {
+  return voiceTranslations[uiLocale][key];
+}
+
+function applyLanguage() {
+  // Auto-detect chooses the spoken language, so the interface uses its default locale.
+  uiLocale = Object.hasOwn(voiceTranslations, language.value) ? language.value : 'zh-TW';
+  document.documentElement.lang = uiLocale === 'zh-TW' ? 'zh-Hant-TW' : uiLocale;
+  document.title = t('brand');
+  for (const element of document.querySelectorAll('[data-i18n]')) {
+    element.textContent = t(element.dataset.i18n);
+  }
+  for (const element of document.querySelectorAll('[data-i18n-label]')) {
+    element.setAttribute('aria-label', t(element.dataset.i18nLabel));
+  }
+  for (const element of document.querySelectorAll('[data-i18n-title]')) {
+    element.title = t(element.dataset.i18nTitle);
+  }
+  orient.title = t(autoFlip ? 'flipOff' : 'flipOn');
+  setSpeech('idle', t('editHint'));
+  if (!hasBoardContent) showText(t('example'));
 }
 
 const savedLanguage = readPreference(languagePreference);
@@ -391,9 +419,10 @@ if (Array.from(language.options).some(option => option.value === savedLanguage))
 }
 language.addEventListener('change', () => {
   savePreference(languagePreference, language.value);
-  setSpeechStatus('也可以直接編輯文字');
+  applyLanguage();
   prepareLanguage();
 });
+applyLanguage();
 prepareLanguage();
 
 get('info-button').onclick = () => get('info-dialog').showModal();

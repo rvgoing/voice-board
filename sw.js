@@ -1,5 +1,5 @@
-const cacheName = 'voice-board-v9';
-const shell = ['./', './index.html', './app.js', './style.css', './speech-worker.js', './vendor/opencc-cn2t.mjs', './manifest.webmanifest', './icon.png', './icon-large.png'];
+const cacheName = 'voice-board-v10';
+const shell = ['./', './index.html', './app.js', './translations.js', './style.css', './speech-worker.js', './vendor/opencc-cn2t.mjs', './manifest.webmanifest', './icon.png', './icon-large.png'];
 self.addEventListener('install', event => event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(shell))));
 self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('voice-board-') && key !== cacheName).map(key => caches.delete(key))))));
 self.addEventListener('fetch', event => {

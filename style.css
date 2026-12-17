@@ -64,3 +64,10 @@ textarea{display:block;width:100%;margin:12px 0;padding:10px;border:1px solid #b
 #info-dialog ul{margin-top:0;padding-left:1.35em;line-height:1.55}
 #info-dialog li+li{margin-top:6px}
 #info-dialog li strong{margin-right:.35em}
+
+.intro .intro-lead{color:inherit}
+.paper-label .paper-caption{width:auto;height:auto;background:none;border-radius:0}
+.brand{min-width:0;white-space:normal}
+.brand-icon{flex:none}
+.top-actions{flex:none}
+.language select{max-width:38vw;text-overflow:ellipsis}
