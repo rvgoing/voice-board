@@ -2,6 +2,8 @@ const get = id => document.getElementById(id);
 const boardText = get('board-text');
 const stage = get('stage');
 const stageText = get('stage-text');
+const stageControls = get('stage-controls');
+const stageControlToggle = get('stage-toggle-controls');
 const editor = get('editor');
 const message = get('message');
 const language = get('language');
@@ -88,8 +90,19 @@ function enableFlip() {
   updateFlip();
 }
 
+function showStageControls(show) {
+  stageControls.hidden = !show;
+  stage.classList.toggle('controls-hidden', !show);
+  stageControlToggle.setAttribute('aria-expanded', String(show));
+  fit(stageText);
+}
+
+stageControlToggle.onclick = () => showStageControls(stageControls.hidden);
+
 get('present').onclick = async () => {
   stage.hidden = false;
+  showStageControls(true);
+  if (stageStatus.textContent === t('editHint')) stageStatus.textContent = '';
   stageText.textContent = boardText.textContent;
   manualFlip = false;
   gravityFlip = false;
@@ -142,6 +155,7 @@ document.addEventListener('fullscreenchange', () => {
 function setSpeechStatus(detail) {
   status.textContent = detail;
   stageStatus.textContent = detail;
+  if (!stage.hidden && stageControls.hidden) showStageControls(true);
 }
 
 function setSpeech(next, detail) {

@@ -126,7 +126,41 @@ body > .alpine-scene {
   animation: eagle-glide 20s ease-in-out infinite alternate;
 }
 .marmot { right: 5%; bottom: 9%; }
-.stage-scenery { opacity: .36; }
+
+.stage:fullscreen {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+}
+.stage-scenery {
+  opacity: .59;
+}
+.stage-scenery .mountains-distant {
+  bottom: 0;
+  height: 100%;
+}
+.stage-scenery .ibex {
+  left: max(7%, env(safe-area-inset-left));
+  bottom: max(16%, calc(env(safe-area-inset-bottom) + 66px));
+}
+.stage-scenery .eagle {
+  right: max(8%, env(safe-area-inset-right));
+  top: max(19%, calc(env(safe-area-inset-top) + 60px));
+}
+#stage-toggle-controls {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+}
+#stage-toggle-controls:focus-visible { outline-offset: -6px; }
+.stage-content { pointer-events: none; }
+.stage.controls-hidden .stage-content { padding-block: 0; }
+#stage-text { text-shadow: 0 1px 12px #f7fcf5b3; }
+
 .stage.flipped .stage-scenery { transform: rotate(180deg); }
 .brand { overflow-wrap: anywhere; }
 #status, #stage-status {
