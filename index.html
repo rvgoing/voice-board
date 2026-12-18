@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f8f7f3">
+<meta name="theme-color" content="#fff7e8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="./icon.png">
@@ -15,8 +15,20 @@
 <script src="./app.js" defer></script>
 </head>
 <body>
+<svg class="art-library" aria-hidden="true" width="0" height="0">
+  <symbol id="art-sparkle" viewBox="0 0 80 80"><path d="M40 5c3 22 13 32 35 35-22 3-32 13-35 35C37 53 27 43 5 40 27 37 37 27 40 5Z"/></symbol>
+  <symbol id="art-bubble" viewBox="0 0 80 80"><path d="M10 17q30-13 60 0 7 16 0 33-20 11-34 5L22 67l4-12-16-5q-8-16 0-33Z"/><path d="M25 34h1m14 0h1m14 0h1" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/></symbol>
+  <symbol id="art-flower" viewBox="0 0 80 80"><path d="M40 26C24-7 2 21 24 36-10 39 5 70 33 55c-1 34 35 29 25-1 29 12 38-20 6-20C77 8 48 1 40 26Z"/><circle cx="42" cy="41" r="6" fill="var(--paper)"/></symbol>
+  <symbol id="art-rays" viewBox="0 0 80 80"><path d="m14 45 37-22M27 59l40-5M16 28 35 9" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></symbol>
+</svg>
+<div class="backdrop-art" aria-hidden="true">
+  <svg class="doodle doodle-bubble"><use href="#art-bubble"/></svg>
+  <svg class="doodle doodle-flower"><use href="#art-flower"/></svg>
+  <svg class="doodle doodle-sparkle"><use href="#art-sparkle"/></svg>
+  <svg class="doodle doodle-rays"><use href="#art-rays"/></svg>
+</div>
 <header class="top">
-  <div class="brand"><span class="brand-icon" aria-hidden="true">▰<i></i></span><span data-i18n="brand">大聲字報</span></div>
+  <div class="brand"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 80 80"><use href="#art-bubble"/></svg></span><span data-i18n="brand">大聲字報</span></div>
   <div class="top-actions">
   <label class="language"><span aria-hidden="true">◎</span><select id="language" aria-label="辨識語言" data-i18n-label="language"><option value="auto" data-i18n="auto">自動偵測</option><option value="zh-TW" lang="zh-TW" selected>台灣繁體中文</option><option value="en-US" lang="en-US">English</option><option value="ja-JP" lang="ja-JP">日本語</option><option value="ko-KR" lang="ko-KR">한국어</option><option value="de-DE" lang="de-DE">Deutsch</option><option value="fr-FR" lang="fr-FR">Français</option><option value="es-ES" lang="es-ES">Español</option><option value="la" lang="la">Latina</option><option value="ru-RU" lang="ru-RU">Русский</option></select><span aria-hidden="true">⌄</span></label>
     <button id="info-button" class="info-button" type="button" aria-label="Info · 關於大聲字報" data-i18n-label="info" data-i18n-title="info" aria-haspopup="dialog" title="Info">i</button>
@@ -35,6 +47,11 @@
   </div>
 </main>
 <section id="stage" class="stage" role="dialog" aria-modal="true" hidden aria-label="全螢幕字報" data-i18n-label="fullscreen">
+  <div class="stage-art backdrop-art" aria-hidden="true">
+    <svg class="doodle doodle-bubble"><use href="#art-bubble"/></svg>
+    <svg class="doodle doodle-flower"><use href="#art-flower"/></svg>
+    <svg class="doodle doodle-sparkle"><use href="#art-sparkle"/></svg>
+  </div>
   <div class="stage-content"><div id="stage-text" dir="auto"></div></div>
   <div class="stage-controls">
     <p id="stage-status" role="status"></p>
@@ -60,7 +77,7 @@
 <dialog id="info-dialog" aria-labelledby="info-title">
   <header class="info-heading">
     <img src="./icon.png" width="48" height="48" alt="">
-    <div><h2 id="info-title" data-i18n="brand">大聲字報</h2><p><span data-i18n="version">版本</span> 1.2.1</p></div>
+    <div><h2 id="info-title" data-i18n="brand">大聲字報</h2><p><span data-i18n="version">版本</span> 1.3.0</p></div>
   </header>
   <h3 data-i18n="support">語音模型支援</h3>
   <ul>
