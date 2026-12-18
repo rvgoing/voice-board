@@ -88,6 +88,13 @@ textarea{display:block;width:100%;margin:12px 0;padding:10px;border:2px solid va
 body > .alpine-scene {
   position: fixed;
 }
+body > .alpine-scene .mountains-distant {
+  bottom: 0;
+  height: calc(100% + 28px);
+}
+header.top {
+  background: transparent;
+}
 .top, main {
   position: relative;
 }
@@ -179,7 +186,6 @@ body > .alpine-scene {
   to { transform: translate(15px, -11px) rotate(4deg); }
 }
 @media (max-width: 540px) {
-  .mountains-distant { height: 67%; bottom: 13%; }
   .mountains-near { height: 29%; }
   .ibex { left: 4%; bottom: 8%; }
   .eagle { right: 5%; top: 19%; }
