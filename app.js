@@ -1,6 +1,7 @@
 const get = id => document.getElementById(id);
 const boardText = get('board-text');
 const stage = get('stage');
+const boardPage = document.querySelectorAll('body > header, body > main');
 const stageText = get('stage-text');
 const editor = get('editor');
 const message = get('message');
@@ -88,8 +89,10 @@ function enableFlip() {
   updateFlip();
 }
 
-get('present').onclick = async () => {
+get('present').onclick = () => {
   stage.hidden = false;
+  document.body.classList.add('presenting');
+  for (const element of boardPage) element.inert = true;
   stageText.textContent = boardText.textContent;
   manualFlip = false;
   gravityFlip = false;
@@ -99,7 +102,6 @@ get('present').onclick = async () => {
   if (typeof window.DeviceMotionEvent?.requestPermission !== 'function' && window.DeviceMotionEvent && orient.getAttribute('aria-pressed') === null) {
     enableFlip();
   }
-  try { await stage.requestFullscreen?.(); } catch { /* The fixed display still works. */ }
 };
 orient.onclick = async () => {
   if (autoFlip) {
@@ -128,15 +130,13 @@ get('flip').onclick = () => {
 };
 function closeStage() {
   stage.hidden = true;
-  if (document.fullscreenElement === stage) document.exitFullscreen().catch(() => {});
+  document.body.classList.remove('presenting');
+  for (const element of boardPage) element.inert = false;
   get('present').focus();
 }
 get('close').onclick = closeStage;
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !stage.hidden) closeStage();
-});
-document.addEventListener('fullscreenchange', () => {
-  if (!document.fullscreenElement && !stage.hidden) closeStage();
 });
 
 function setSpeechStatus(detail) {

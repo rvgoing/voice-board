@@ -30,6 +30,7 @@ main{width:min(100% - 36px,800px);margin:clamp(12px,6vh,65px) auto 24px;text-ali
 #mic[aria-pressed=true]{background:#ad2852;box-shadow:0 6px 0 #7d1c3a}
 #mic:disabled{opacity:.65;cursor:wait}
 #status{margin:16px auto 0;color:var(--muted);font-size:.86rem;max-width:36em}
+.presenting{overflow:hidden}
 .stage{position:fixed;inset:0;background:#f0eaff;color:#211b30;z-index:2;overflow:hidden}
 .stage[hidden]{display:none}
 .stage-content{position:absolute;inset:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
